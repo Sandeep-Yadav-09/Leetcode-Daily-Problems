@@ -1,0 +1,67 @@
+** 2076. Process Restricted Friend Requests **
+
+# Approach 1:
+class UnionFind:
+    def __init__(self, n: int):
+        self.parent = list(range(n))
+
+    def find(self, i: int) -> int:
+        if self.parent[i] == i:
+            return i
+        self.parent[i] = self.find(self.parent[i])
+        return self.parent[i]
+
+    def unite(self, i: int, j: int) -> None:
+        root_i = self.find(i)
+        root_j = self.find(j)
+        if root_i != root_j:
+            self.parent[root_i] = root_j
+
+
+class Solution:
+    def friendRequests(self, n: int, restrictions: List[List[int]], requests: List[List[int]]) -> List[bool]:
+        uf = UnionFind(n)
+        result: List[bool] = []
+
+        for u, v in requests:
+            root_u = uf.find(u)
+            root_v = uf.find(v)
+
+            if root_u == root_v:
+                result.append(True)
+                continue
+
+            can_connect = True
+            for x, y in restrictions:
+                root_x = uf.find(x)
+                root_y = uf.find(y)
+                if (root_u == root_x and root_v == root_y) or (root_u == root_y and root_v == root_x):
+                    can_connect = False
+                    break
+
+            if can_connect:
+                uf.unite(root_u, root_v)
+                result.append(True)
+            else:
+                result.append(False)
+
+        return result
+
+# Approach 2:
+class Solution:
+    def friendRequests(self, n: int, restrictions: list[list[int]], requests: list[list[int]]) -> list[bool]:
+        def dsu_find(dsu,x):
+            if  x!=dsu[x]: dsu[x] = dsu_find(dsu,dsu[x])
+            return dsu[x]
+        def dsu_join(dsu,x,y):
+            dsu[dsu_find(dsu,y)] = dsu_find(dsu,x)
+
+        ans,dsu,res,frd = [], [*range(n)], defaultdict(set), {i:{i} for i in range(n)}
+        for x,y in restrictions: res[x].add(y); res[y].add(x)
+
+        for u,v in requests:
+            ru,rv = res[dsuu:= dsu_find(dsu,u)], res[dsuv:= dsu_find(dsu,v)]
+            ans.append(not (frd[dsuu] & rv) and not (frd[dsuv] & ru))     # check friends against res
+            if  ans[-1]:  dsu_join(dsu,u,v);  res[dsuu] |= rv;  frd[dsuu] |= frd[dsuv]
+        return  ans
+        
