@@ -1,0 +1,104 @@
+** 1203. Sort Items by Groups Respecting Dependencies **
+
+# Approach 1:
+class Solution:
+    def sortItems(self, n: int, m: int, group: list[int], beforeItems: list[list[int]]) -> list[int]:
+        g = group[:]
+        for i in range(n):
+            if g[i] < 0:
+                g[i] = m
+                m += 1
+
+        adj = [[] for _ in range(n)]
+        indeg = [0] * n
+        gadj = [[] for _ in range(m)]
+        gin = [0] * m
+
+        for i, bs in enumerate(beforeItems):
+            gi = g[i]
+            indeg[i] = len(bs)
+            for j in bs:
+                adj[j].append(i)
+                gj = g[j]
+                if gj != gi:
+                    gadj[gj].append(gi)
+                    gin[gi] += 1
+
+        q = [i for i in range(n) if indeg[i] == 0]
+        for x in q:
+            for y in adj[x]:
+                indeg[y] -= 1
+                if indeg[y] == 0:
+                    q.append(y)
+        if len(q) < n:
+            return []
+
+        gq = [i for i in range(m) if gin[i] == 0]
+        for x in gq:
+            for y in gadj[x]:
+                gin[y] -= 1
+                if gin[y] == 0:
+                    gq.append(y)
+        if len(gq) < m:
+            return []
+
+        members = [[] for _ in range(m)]
+        for x in q:
+            members[g[x]].append(x)
+        return [x for gr in gq for x in members[gr]]
+
+# Approach 2:
+class Solution:
+    def sortItems(self, n: int, m: int, group: List[int], beforeItems: List[List[int]]) -> List[int]:
+        groupId = m
+        for i in range(n):
+            if group[i] == -1:
+                group[i] = groupId
+                groupId += 1
+        
+        itemGraph = defaultdict(list)
+        itemIndegree = [0] * n
+        groupGraph = defaultdict(list)  # Initialize groupGraph
+        groupIndegree = [0] * groupId
+        
+        for i in range(n):
+            for prev in beforeItems[i]:
+                itemGraph[prev].append(i)
+                itemIndegree[i] += 1
+                if group[i] != group[prev]:
+                    groupGraph[group[prev]].append(group[i])
+                    groupIndegree[group[i]] += 1
+        
+        itemOrder = self.topologicalSort(itemGraph, itemIndegree)
+        groupOrder = self.topologicalSort(groupGraph, groupIndegree)
+        
+        if not itemOrder or not groupOrder:
+            return []
+        
+        orderedGroups = defaultdict(list)
+        for item in itemOrder:
+            orderedGroups[group[item]].append(item)
+        
+        answerList = []
+        for groupIndex in groupOrder:
+            answerList.extend(orderedGroups[groupIndex])
+        
+        return answerList
+    
+    def topologicalSort(self, graph: Dict[int, List[int]], indegree: List[int]) -> List[int]:
+        visited = []
+        stk = []
+        for i in range(len(indegree)):
+            if indegree[i] == 0:
+                stk.append(i)
+        
+        while stk:
+            curr = stk.pop()
+            visited.append(curr)
+            
+            for n in graph[curr]:
+                indegree[n] -= 1
+                if indegree[n] == 0:
+                    stk.append(n)
+        
+        return visited if len(visited) == len(graph) else []
