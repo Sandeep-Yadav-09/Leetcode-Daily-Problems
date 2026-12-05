@@ -1,0 +1,29 @@
+** 3561. Resulting String After Adjacent Removals **
+
+# Approach 1:
+class Solution:
+    def resultingString(self, s: str) -> str:
+        stack: list[str] = []
+        for c in s:
+            if stack:
+                diff = abs(ord(stack[-1]) - ord(c))
+                if diff == 1 or diff == 25:
+                    stack.pop()
+                    continue
+            stack.append(c)
+        return "".join(stack)
+
+# Approach 2:
+class Solution:
+    def resultingString(self, s: str) -> str:
+        st = []
+        top = -5
+        for c in map(ord, s):
+            d = c - top
+            if d == 1 or d == -1 or d == 25 or d == -25:
+                st.pop()
+                top = st[-1] if st else -5
+            else:
+                st.append(c)
+                top = c
+        return ''.join(map(chr, st))
