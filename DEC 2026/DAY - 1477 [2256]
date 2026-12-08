@@ -1,0 +1,36 @@
+** 2256. Minimum Average Difference **
+
+# Approach 1:
+import numpy as np
+from typing import List
+
+class Solution:
+    def minimumAverageDifference(self, nums: list[int]) -> int:
+        f = np.asarray(nums, dtype=np.int64)
+        n = f.size
+        
+        F = np.cumsum(f)
+        total_mass = F[-1]
+        
+        left_counts = np.arange(1, n + 1, dtype=np.int64)
+        mu_L = F // left_counts
+
+        mu_R = np.zeros(n, dtype=np.int64)
+        if n > 1:
+            right_counts = np.arange(n - 1, 0, -1, dtype=np.int64)
+            mu_R[:-1] = (total_mass - F[:-1]) // right_counts
+            
+        D = np.abs(mu_L - mu_R)
+        return int(np.argmin(D))        
+
+# Approach 2:
+class Solution:
+    def minimumAverageDifference(self, nums: list[int]) -> int:
+        n, total = len(nums), sum(nums)
+        left, best, ans = 0, inf, 0
+        for i, x in enumerate(nums):
+            left += x
+            diff = abs(left // (i + 1) - (total - left) // max(n - i - 1, 1)) 
+            if diff < best:
+                best, ans = diff, i
+        return ans
