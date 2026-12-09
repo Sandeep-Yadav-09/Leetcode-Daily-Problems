@@ -1,0 +1,49 @@
+** 2301. Match Substring After Replacement **
+
+# Approach 1:
+class Solution:
+    def matchReplacement(self, s: str, sub: str, mappings: list[list[str]]) -> bool:
+        ok = {}
+        for a, b in mappings:
+            ok.setdefault(a, set()).add(b)
+        m = len(sub)
+        for i in range(len(s) - m + 1):
+            for j in range(m):
+                x, y = sub[j], s[i + j]
+                if x != y and y not in ok.get(x, ()):
+                    break
+            else:
+                return True
+        return False
+
+# Approach 2:
+class Solution:
+    def matchReplacement(self, s: str, sub: str, mappings: list[list[str]]) -> bool:
+        n = len(s)
+        m = len(sub)
+
+        seen = set()
+
+        for a,b in mappings:
+            seen.add((a,b))
+
+        possible=[]
+
+        for i in range(n-m+1):
+            possible.append(s[i:i+m])
+        
+        for p in possible:
+            count = 0
+            for i,c in enumerate(p):
+                if p[i] == sub[i]:
+                    continue
+                
+                if (sub[i],p[i]) in seen:
+                    continue
+                count+=1
+                break
+            
+            if count == 0:
+                return True
+        return False
+                
