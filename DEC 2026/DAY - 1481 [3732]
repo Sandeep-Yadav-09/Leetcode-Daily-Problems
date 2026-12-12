@@ -1,0 +1,27 @@
+** 3732. Maximum Product of Three Elements After One Replacement **
+
+# Approach 1:
+class Solution:
+    def maxProduct(self, nums: List[int]) -> int:
+        high = max(nums)
+        low = min(nums)
+        if high >= -low:
+            big = high
+            nums.remove(high)
+        else:
+            big = -low
+            nums.remove(low)
+        second = max(max(nums), -min(nums))
+        return big * second * 100000
+
+# Approach 2:
+class Solution:
+    def maxProduct(self, nums: List[int]) -> int:
+        a = b = 0
+        for x in nums:
+            x = abs(x)
+            if x >= a:
+                a, b = x, a
+            elif x > b:
+                b = x
+        return a * b * 100000
