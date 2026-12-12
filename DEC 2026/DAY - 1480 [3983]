@@ -1,0 +1,61 @@
+** 3983. Subsequence After One Replacement **
+
+# Approach 1:
+class Solution:
+    def canMakeSubsequence(self, s: str, t: str) -> bool:
+        n, m = len(s), len(t)
+        if n > m:
+            return False
+
+        INF = m + 1
+        pre = [0] * (n + 1)
+        j = 0
+        for i in range(n):
+            while j < m and t[j] != s[i]:
+                j += 1
+            if j == m:
+                for k in range(i + 1, n + 1):
+                    pre[k] = INF
+                break
+            j += 1
+            pre[i + 1] = j
+        if pre[n] <= m:
+            return True
+
+        suf = [0] * (n + 1)
+        suf[n] = m
+        j = m - 1
+        for i in range(n - 1, -1, -1):
+            while j >= 0 and t[j] != s[i]:
+                j -= 1
+            if j < 0:
+                for k in range(i + 1):
+                    suf[k] = -1
+                break
+            suf[i] = j
+            j -= 1
+
+        for i in range(n):
+            if pre[i] <= m and suf[i + 1] >= 0 and pre[i] < suf[i + 1]:
+                return True
+        return False
+
+# Approach 2:
+class Solution:
+    def canMakeSubsequence(self, s: str, t: str) -> bool:
+        n = len(s)
+        a = b = 0
+
+        for c in t:
+            if b < n and s[b] == c:
+                b += 1
+
+            b = max(b, a + 1)
+
+            if a < n and s[a] == c:
+                a += 1
+
+            if b >= n:
+                return True
+
+        return False
