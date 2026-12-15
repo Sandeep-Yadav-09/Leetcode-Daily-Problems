@@ -1,0 +1,64 @@
+** 1992. Find All Groups of Farmland **
+
+# Approach 1:
+class Solution:
+    def findFarmland(self, land: list[list[int]]) -> list[list[int]]:
+        m, n = len(land), len(land[0])
+        ans = []
+
+        for r1 in range(m):
+            for c1 in range(n):
+                if land[r1][c1] == 1:
+                    c2 = c1
+                    while c2 + 1 < n and land[r1][c2 + 1] == 1:
+                        c2 += 1
+
+                    r2 = r1
+                    while r2 + 1 < m and land[r2 + 1][c1] == 1:
+                        r2 += 1
+
+                    for i in range(r1, r2 + 1):
+                        for j in range(c1, c2 + 1):
+                            land[i][j] = 0
+
+                    ans.append([r1, c1, r2, c2])
+
+        return ans
+
+# Approach 2:
+from collections import deque
+
+class Solution:
+    def findFarmland(self, land: list[list[int]]) -> list[list[int]]:
+        rows, cols = len(land), len(land[0])
+        visited = set()
+        res = []
+
+        for r in range(rows):
+            for c in range(cols):
+                if land[r][c] == 1 and (r, c) not in visited:
+                    r1, c1 = r, c
+                    r2, c2 = r, c
+
+                    visited.add((r, c))
+                    q = deque([(r, c)])
+
+                    while q:
+                        curRow, curCol = q.popleft()
+                        r2 = max(r2, curRow)
+                        c2 = max(c2, curCol)
+
+                        for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+                            nr, nc = curRow + dr, curCol + dc
+                            if (
+                                0 <= nr < rows
+                                and 0 <= nc < cols
+                                and land[nr][nc] == 1
+                                and (nr, nc) not in visited
+                            ):
+                                visited.add((nr, nc))
+                                q.append((nr, nc))
+
+                    res.append([r1, c1, r2, c2])
+
+        return res
