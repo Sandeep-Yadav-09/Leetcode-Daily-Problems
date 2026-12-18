@@ -1,0 +1,37 @@
+** 3500. Minimum Cost to Divide Array Into Subarrays **
+
+# Approach 1:
+class Solution:
+    def minimumCost(self, A: List[int], C: List[int], K: int) -> int:
+        PA = list(accumulate(A, initial=0))
+        PC = list(accumulate(C, initial=0))
+        N = len(A)
+
+        @cache
+        def dp(i):
+            if i == N:
+                return 0
+
+            ans = inf
+            for j in range(i, N):
+                cand = PA[j + 1] * (PC[j + 1] - PC[i])
+                cand += K * (PC[-1] - PC[i])
+                cand += dp(j + 1)
+                ans = min(ans, cand)
+
+            return ans
+
+        return dp(0)
+
+# Approach 2:
+class Solution:
+    def minimumCost(self, nums: List[int], cost: List[int], k: int) -> int:
+        n = len(nums)
+        N = [0, *accumulate(nums)]  # N[i] = sum(nums[:i])
+        S = [*accumulate(cost[::-1])][::-1]  # S[i] = sum(cost[i:])
+
+        dp = [0] * (n + 1)
+        for j in range(1, n + 1):
+            dp[j] = min(dp[i] + (N[j] - N[i] + k) * S[i] for i in range(j))
+
+        return dp[n]
