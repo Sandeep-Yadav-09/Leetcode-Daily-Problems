@@ -1,0 +1,29 @@
+** 1961. Check If String Is a Prefix of Array **
+
+# Approach 1:
+class Solution:
+    def isPrefixString(self, s: str, words: List[str]) -> bool:
+        i = 0
+        n = len(s)
+        for w in words:
+            if not s.startswith(w, i):
+                return False
+            i += len(w)
+            if i == n:
+                return True
+        return False
+        
+# Approach 2:
+class Solution:
+    def isPrefixString(self, s: str, words: List[str]) -> bool:
+        w = ""
+        for c in words:
+            w += c
+
+            if w == s:
+                return True
+
+            if len(w) > len(s):
+                return False
+
+        return False
