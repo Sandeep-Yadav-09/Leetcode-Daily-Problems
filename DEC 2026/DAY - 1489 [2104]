@@ -1,0 +1,31 @@
+** 2104. Sum of Subarray Ranges **
+
+# Approach 1:
+class Solution:
+    def subArrayRanges(self, nums: list[int]) -> int:
+        return sum(q for i in range(len(nums)) 
+            for q in map(sub,accumulate(nums[i:],max),accumulate(nums[i:],min)))
+            
+# Approach 2:
+class Solution:
+    def subArrayRanges(self, nums: list[int]) -> int:
+        n = len(nums)
+        total = 0
+
+        stack: list[int] = []
+        for i in range(n + 1):
+            while stack and (i == n or nums[stack[-1]] >= nums[i]):
+                mid = stack.pop()
+                left = stack[-1] if stack else -1
+                total -= nums[mid] * (mid - left) * (i - mid)
+            stack.append(i)
+
+        stack.clear()
+        for i in range(n + 1):
+            while stack and (i == n or nums[stack[-1]] <= nums[i]):
+                mid = stack.pop()
+                left = stack[-1] if stack else -1
+                total += nums[mid] * (mid - left) * (i - mid)
+            stack.append(i)
+
+        return total
