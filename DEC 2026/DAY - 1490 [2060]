@@ -1,0 +1,113 @@
+** 2060. Check if an Original String Exists Given Two Encoded Strings **
+
+# Approach 1:
+class Solution:
+    def possiblyEquals(self, s1: str, s2: str) -> bool:
+        def parse_int(s: str, i: int) -> Iterator[tuple[int, int]]:
+           
+            n = 0
+            j = i
+            while j < len(s) and s[j].isdigit():
+                n = n * 10 + int(s[j])
+                j += 1
+                yield n, j - i
+
+        @functools.cache
+        def dfs(i: int, j: int, skip: int) -> bool:
+           
+            if i == len(s1) and j == len(s2):
+                return skip == 0
+            if i < len(s1) and s1[i].isdigit():
+                return any(dfs(i + k, j, skip - n) for n, k in parse_int(s1, i))
+            elif j < len(s2) and s2[j].isdigit():
+                return any(dfs(i, j + k, skip + n) for n, k in parse_int(s2, j))
+            elif skip == 0 and i < len(s1) and j < len(s2):
+                return s1[i] == s2[j] and dfs(i + 1, j + 1, skip)
+            elif skip > 0 and i < len(s1):
+                return dfs(i + 1, j, skip - 1)
+            elif skip < 0 and j < len(s2):
+                return dfs(i, j + 1, skip + 1)
+            return False
+            
+        return dfs(0, 0, 0)
+        
+# Approach 2:
+class Solution:
+    def possiblyEquals(self, s1: str, s2: str) -> bool:
+        def tok(s):
+            res = []
+            mx = 0
+            i, L = 0, len(s)
+            while i < L:
+                if s[i].isdigit():
+                    j = i
+                    while j < L and s[j].isdigit():
+                        j += 1
+                    r = s[i:j]
+                    sums = [{0}]
+                    for k in range(1, len(r) + 1):
+                        cur = set()
+                        for l in (1, 2, 3):
+                            if k - l >= 0:
+                                x = int(r[k - l:k])
+                                for p in sums[k - l]:
+                                    cur.add(p + x)
+                        sums.append(cur)
+                    vals = list(sums[-1])
+                    mv = max(vals)
+                    if mv > mx:
+                        mx = mv
+                    res.append(vals)
+                    i = j
+                else:
+                    res.append(s[i])
+                    i += 1
+            return res, mx
+
+        A, x1 = tok(s1)
+        B, x2 = tok(s2)
+        if x1 == 0 and x2 == 0:
+            return s1 == s2
+
+        n, m = len(A), len(B)
+        OFF = max(x1, x2) + 1
+        ZERO = 1 << OFF
+        NEG = ZERO - 1
+        LE0 = (ZERO << 1) - 1
+        SH = OFF + 1
+
+        dp = [[0] * (m + 1) for _ in range(n + 1)]
+        dp[0][0] = ZERO
+        for i in range(n + 1):
+            row = dp[i]
+            nxt = dp[i + 1] if i < n else None
+            a = A[i] if i < n else None
+            for j in range(m + 1):
+                mask = row[j]
+                if not mask:
+                    continue
+                b = B[j] if j < m else None
+                if a is not None:
+                    if type(a) is list:
+                        t = mask & LE0
+                        if t:
+                            for v in a:
+                                nxt[j] |= t << v
+                    else:
+                        t = mask & NEG
+                        if t:
+                            nxt[j] |= t << 1
+                if b is not None:
+                    if type(b) is list:
+                        t = mask >> OFF << OFF
+                        if t:
+                            for v in b:
+                                row[j + 1] |= t >> v
+                    else:
+                        t = mask >> SH << SH
+                        if t:
+                            row[j + 1] |= t >> 1
+                    if (mask & ZERO and a is not None
+                            and type(a) is str and type(b) is str and a == b):
+                        nxt[j + 1] |= ZERO
+        return bool(dp[n][m] & ZERO)
