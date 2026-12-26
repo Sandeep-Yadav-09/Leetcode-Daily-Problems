@@ -1,0 +1,25 @@
+** 3842. Toggle Light Bulbs **
+
+# Approach 1:
+class Solution:
+    def toggleLightBulbs(self, a: List[int]) -> List[int]:
+        return sorted(k for k,f in Counter(a).items() if f&1)
+        
+# Approach 2:
+class Solution:
+    def toggleLightBulbs(self, bulbs: list[int]) -> list[int]:
+        n = len(bulbs)
+        bulbs.sort()
+        freq = dict()
+        for x in bulbs:
+            if x not in freq:
+                freq[x] = 1
+            else:
+                freq[x] += 1
+
+        res = []
+        for (key, val) in freq.items():
+            if val % 2:
+                res.append(key)
+
+        return res
