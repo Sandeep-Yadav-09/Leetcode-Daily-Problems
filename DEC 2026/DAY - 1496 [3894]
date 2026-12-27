@@ -1,0 +1,17 @@
+** 3894. Traffic Signal Color **
+
+# Approach 1:
+class Solution:
+    def trafficSignal(self, timer: int) -> str:
+        if timer == 0:
+            return "Green"
+        if timer == 30:
+            return "Orange"
+        if 30 < timer <= 90:
+            return "Red"
+        return "Invalid"
+        
+# Approach 2:
+class Solution:
+    def trafficSignal(self, t: int) -> str:
+        return {0:'Green',30:'Orange'}.get(t,['Invalid','Red'][30<t<91])
