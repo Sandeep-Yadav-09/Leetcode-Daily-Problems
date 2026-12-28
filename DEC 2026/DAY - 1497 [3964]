@@ -1,0 +1,43 @@
+** 3964. Minimum Lights to Illuminate a Road **
+
+# Approach 1:
+class Solution:
+    def minLights(self, lights: list[int]) -> int:
+        n=len(lights)
+
+        diff=[0 for _ in range(n+1)]
+
+        for i in range(n):
+            if lights[i]!=0:
+                diff[max(0,i-lights[i])]+=1
+                diff[min(n,i+lights[i]+1)]-=1
+        running=0
+        cum_sum=[0 for _ in range(n+1)]
+        for i in range(n):
+            running+=diff[i]
+            cum_sum[i]+=running
+        
+        i=0
+        ans=0
+
+        while i<n:
+            if cum_sum[i]==0:
+                ans+=1
+                i+=3
+            else:
+                i+=1
+        
+        return ans
+        
+# Approach 2:
+class Solution:
+    def minLights(self, lights: list[int]) -> int:
+        a = [v and v + 1 for v in lights]
+        for i in range(1, len(a)):
+            a[i] = max(a[i], a[i-1] - 1)
+            a[~i] = max(a[~i], a[-i] - 1)
+        return -sum(
+            len(g) // -3
+            for k, [*g] in groupby(a, bool)
+            if not k
+        )
