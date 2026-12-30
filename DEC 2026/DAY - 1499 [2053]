@@ -1,0 +1,26 @@
+** 2053. Kth Distinct String in an Array **
+
+# Approach 1:
+class Solution:
+    def kthDistinct(self, arr: List[str], k: int) -> str:
+        cnt = {}
+        for s in arr:
+            cnt[s] = cnt.get(s, 0) + 1
+        for s in arr:
+            if cnt[s] == 1:
+                k -= 1
+                if not k:
+                    return s
+        return ""
+        
+# Approach 2:
+class Solution:
+    def kthDistinct(self,arr:list[str],k:int)->str:
+        from collections import Counter
+        freq=Counter(arr)
+        for s in arr:
+            if freq[s]==1:
+                k-=1
+                if k==0:
+                    return s
+        return ""
