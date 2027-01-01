@@ -1,0 +1,19 @@
+** 278. First Bad Version **
+
+# Approach 1:
+class Solution:
+    def firstBadVersion(self, n: int) -> int:
+        return bisect_left(range(n),1,key=isBadVersion)
+        
+# Approach 2:
+class Solution:
+    def firstBadVersion(self, n: int) -> int:
+        right=n
+        left=1
+        while left<right:
+            mid=(right+left)//2
+            if isBadVersion(mid):
+                right=mid
+            else:
+                left=mid+1
+        return left
